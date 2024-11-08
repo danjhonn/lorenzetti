@@ -33,3 +33,6 @@ from . import RootStreamESDReader
 __all__.extend(RootStreamESDReader.__all__)
 from .RootStreamESDReader import *
 
+from . import RootStreamESDDeserializer
+__all__.extend(RootStreamESDDeserializer.__all__)
+from .RootStreamESDDeserializer import *

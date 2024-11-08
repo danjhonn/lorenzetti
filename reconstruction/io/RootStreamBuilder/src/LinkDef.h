@@ -3,6 +3,7 @@
 #include "src/RootStreamAODMaker.h"
 #include "src/RootStreamESDMaker.h"
 #include "src/RootStreamNTUPLEMaker.h"
+#include "src/RootStreamESDDeserializer.h"
 
 #include "src/RootStreamHITReader.h"
 #include "src/RootStreamESDReader.h"
@@ -19,6 +20,7 @@
 #pragma link C++ class RootStreamAODMaker+;
 #pragma link C++ class RootStreamESDMaker+;
 #pragma link C++ class RootStreamNTUPLEMaker+;
+#pragma link C++ class RootStreamESDDeserializer+;
 
 #pragma link C++ class RootStreamHITReader+;
 #pragma link C++ class RootStreamESDReader+;
