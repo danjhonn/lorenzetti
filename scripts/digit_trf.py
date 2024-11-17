@@ -23,6 +23,9 @@ parser.add_argument('-o','--outputFile', action='store', dest='outputFile', requ
 parser.add_argument('--nov','--numberOfEvents', action='store', dest='numberOfEvents', required = False, type=int, default=-1,
                     help = "The number of events to apply the reconstruction.")
 
+parser.add_argument('--ped', '--pedestal', action='store', dest='pedestal', required = False, type=float, default=0.0,
+                    help = "The baseline value to be added to the pulse signal.")
+
 parser.add_argument('-l', '--outputLevel', action='store', dest='outputLevel', required = False, type=str, default='INFO',
                     help = "The output level messenger.")
 
@@ -65,6 +68,7 @@ try:
                                 OutputLevel           = outputLevel,
                                 InputHitsKey          = recordable("Hits"      ),
                                 OutputCellsKey        = recordable("Cells"     ),
+                                Pedestal              = args.pedestal,
                                 OutputTruthCellsKey   = recordable("TruthCells"),
                                 )
   calorimeter.merge(acc)
