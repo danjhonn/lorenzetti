@@ -130,7 +130,7 @@ void PulseGenerator::GenerateDeterministicPulse(  std::vector<float> &pulse,  fl
     float deformation = m_rng.Gaus(m_deformationMean, m_deformationStd);
     int shaperIndex = int(shzi) - int(lag / shr) + (i + m_startSamplingBC) * (m_samplingRate / shr) + round(phase / shr);
     if (shaperIndex < 0 || shaperIndex > (int)m_shaper.size() - 1){
-      pulse[i] = 0;
+      pulse[i] = m_pedestal;
       continue;
     }
     pulse[i] += amplitude * m_shaper[shaperIndex] + m_pedestal + deformation;
