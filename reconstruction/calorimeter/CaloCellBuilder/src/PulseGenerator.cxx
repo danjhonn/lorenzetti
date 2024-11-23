@@ -68,10 +68,15 @@ StatusCode PulseGenerator::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm )
     // Accumulate into pulse sum (Sum all pulses)
     for ( int samp=0; samp < pulse_size; ++samp ){
       pulse_sum[samp] += pulse[samp];
+      pulse_sum[samp] -= m_pedestal; // Subtract the pedestal from the pulse while the sum is not yet complete
     }
 
     cell->setPulse( bcid, pulse ); 
   }
+
+  // Add the pedestal to the integrated pulse
+  for ( auto& samp : pulse_sum )
+    samp += m_pedestal;
 
   // Add gaussian noise
   AddGaussianNoise(pulse_sum, m_noiseMean, m_noiseStd);
