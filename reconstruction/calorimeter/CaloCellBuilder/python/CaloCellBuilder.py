@@ -23,6 +23,7 @@ class CaloCellBuilder( Logger ):
                       InputHitsKey         = "Hits",
                       OutputCellsKey       = "Cells",
                       OutputTruthCellsKey  = "TruthCells",
+                      Pedestal             = 0.0,
                       OutputLevel          = LoggingLevel.toC('INFO'),
                       ):
 
@@ -34,6 +35,7 @@ class CaloCellBuilder( Logger ):
     self.OutputCellsKey      = OutputCellsKey
     self.OutputTruthCellsKey = OutputTruthCellsKey
     self.Detector            = detector
+    self.Pedestal            = Pedestal
     self.OutputCollectionKeys= []
 
     
@@ -53,7 +55,7 @@ class CaloCellBuilder( Logger ):
                               ShaperFile      = samp.Shaper,
                               OutputLevel     = self.OutputLevel,
                               SamplingRate    = 25.0,
-                              Pedestal        = 0.0,
+                              Pedestal        = self.Pedestal,
                               DeformationMean = 0.0, 
                               DeformationStd  = 0.0,
                               NoiseMean       = 0.0,
