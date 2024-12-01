@@ -137,6 +137,7 @@ try:
 
     mb_file   = os.environ['LZT_PATH']+'/generator/evtgen/data/minbias_config.cmnd'
 
+    from filters import Pileup
     pileup = Pileup("Pileup",
                    Pythia8("Generator", File=mb_file, Seed=args.seed),
                    EtaMax         = 3.2,
