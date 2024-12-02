@@ -129,6 +129,10 @@ namespace xAOD{
        */
 
 
+      /*! Pedestal (in MeV) used to generate the pulse */
+      PRIMITIVE_SETTER_AND_GETTER( float , m_pedestal , setPedestal , pedestal   );
+
+
       /*! get pulse for each bunch crossing (centered in bunch zero)*/
       std::vector<float> pulse( int bc_id ) const {
         // TODO: We should include some protection here
@@ -170,6 +174,8 @@ namespace xAOD{
       float m_tau;
       /*! Digitalized integrated pulse for the main event (bcid=0) */
       std::vector<float> m_pulse;
+      /*! The pedestal value used when generating the pulse */
+      float m_pedestal;
 
 
       /*! bunch crossing start id */
