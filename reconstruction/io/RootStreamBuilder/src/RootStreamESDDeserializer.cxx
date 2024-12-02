@@ -78,6 +78,7 @@ StatusCode RootStreamESDDeserializer::bookHistograms( EventContext &ctx ) const
   float tau                   = 0;
   float edep                  = 0;
   float tof                   = 0;
+  float pedestal              = 0;
   std::vector<float> *pulse   = nullptr;
   std::vector<float> *time    = nullptr;
 
@@ -93,6 +94,7 @@ StatusCode RootStreamESDDeserializer::bookHistograms( EventContext &ctx ) const
   cellsTree->Branch("cell_dphi"       , &dphi);
   cellsTree->Branch("cell_e"          , &e);
   cellsTree->Branch("cell_tau"        , &tau);
+  cellsTree->Branch("cell_pedestal"   , &pedestal);
   cellsTree->Branch("cell_pulse"      , &pulse);
   cellsTree->Branch("cell_bc_timing"  , &time);
 
@@ -186,6 +188,7 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
   float tau                   = 0;
   float edep                  = 0;
   float tof                   = 0;
+  float pedestal              = 0;
   std::vector<float> *pulse   = nullptr;
   std::vector<float> *time    = nullptr;
 
@@ -199,6 +202,7 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
   InitBranch( cellsTree,  "cell_dphi"       , &dphi);
   InitBranch( cellsTree,  "cell_e"          , &e);
   InitBranch( cellsTree,  "cell_tau"        , &tau);
+  InitBranch( cellsTree,  "cell_pedestal"   , &pedestal);
   InitBranch( cellsTree,  "cell_pulse"      , &pulse);
   InitBranch( cellsTree,  "cell_bc_timing"  , &time);
 
@@ -248,6 +252,7 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
       hash      = descriptor->hash();
       sampling  = descriptor->sampling();
       detector  = descriptor->detector();
+      pedestal  = descriptor->pedestal();
 
       auto pulse_aux = descriptor->pulse();
       pulse = &pulse_aux;
@@ -280,6 +285,7 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
   tau      = 0;
   edep     = 0;
   tof      = 0;
+  pedestal = 0;
 
   delete collection_descriptor;
   delete collection_seeds     ;
