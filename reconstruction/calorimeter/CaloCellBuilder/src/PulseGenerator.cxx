@@ -85,6 +85,9 @@ StatusCode PulseGenerator::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm )
   // Add the integrated pulse centered in the bunch crossing zero
   cell->setPulse( pulse_sum );
 
+  // Add the pedestal value
+  cell->setPedestal( m_pedestal );
+  
 
   return StatusCode::SUCCESS;
 }
