@@ -20,6 +20,7 @@ namespace xAOD{
         float e;
         float tau;
         float edep;
+        float pedestal;
         int bcid_start;
         int bcid_end;
         float bc_duration;

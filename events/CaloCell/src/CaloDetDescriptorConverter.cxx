@@ -19,6 +19,7 @@ bool CaloDetDescriptorConverter::convert( const CaloDetDescriptor *descriptor, C
     descriptor_t.e           = descriptor->e();
     descriptor_t.edep        = descriptor->edep(); // truth energy into the bunch crossing zero
     descriptor_t.tau         = descriptor->tau();
+    descriptor_t.pedestal    = descriptor->pedestal();
     descriptor_t.bcid_start  = descriptor->bcid_start();
     descriptor_t.bcid_end    = descriptor->bcid_end();
     descriptor_t.bc_duration = descriptor->bc_duration();
@@ -60,6 +61,7 @@ bool CaloDetDescriptorConverter::convert( const CaloDetDescriptor_t &descriptor_
 
   descriptor->setE(descriptor_t.e); // estimated energy from OF
   descriptor->setPulse( descriptor_t.pulse); // pulse from generator
+  descriptor->setPedestal( descriptor_t.pedestal); // pedestal value used to generate the pulse
   descriptor->setTau( descriptor_t.tau );
   for ( int bcid = descriptor->bcid_start();  bcid <= descriptor->bcid_end(); ++bcid )
   {
