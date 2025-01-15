@@ -78,6 +78,8 @@ StatusCode RootStreamESDDeserializer::bookHistograms( EventContext &ctx ) const
   float tau                   = 0;
   float edep                  = 0;
   float tof                   = 0;
+  float bc_edep               = 0;
+  float bc_tof                = 0;
   std::vector<float> *pulse   = nullptr;
   std::vector<float> *time    = nullptr;
 
@@ -93,6 +95,8 @@ StatusCode RootStreamESDDeserializer::bookHistograms( EventContext &ctx ) const
   cellsTree->Branch("cell_dphi"       , &dphi);
   cellsTree->Branch("cell_e"          , &e);
   cellsTree->Branch("cell_tau"        , &tau);
+  cellsTree->Branch("cell_edep"       , &edep);
+  cellsTree->Branch("cell_tof"        , &tof);
   cellsTree->Branch("cell_pulse"      , &pulse);
   cellsTree->Branch("cell_bc_timing"  , &time);
 
@@ -100,8 +104,8 @@ StatusCode RootStreamESDDeserializer::bookHistograms( EventContext &ctx ) const
   BCTree->Branch("event_number" , &eventNumber);
   BCTree->Branch("cell_hash"    , &hash);
   BCTree->Branch("bc_id"        , &bcid);
-  BCTree->Branch("bc_edep"      , &edep);
-  BCTree->Branch("bc_tof"       , &tof);
+  BCTree->Branch("bc_edep"      , &bc_edep);
+  BCTree->Branch("bc_tof"       , &bc_tof);
 
 
   store->add(cellsTree);
@@ -186,6 +190,8 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
   float tau                   = 0;
   float edep                  = 0;
   float tof                   = 0;
+  float bc_edep               = 0;
+  float bc_tof                = 0;
   std::vector<float> *pulse   = nullptr;
   std::vector<float> *time    = nullptr;
 
@@ -199,14 +205,16 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
   InitBranch( cellsTree,  "cell_dphi"       , &dphi);
   InitBranch( cellsTree,  "cell_e"          , &e);
   InitBranch( cellsTree,  "cell_tau"        , &tau);
+  InitBranch( cellsTree,  "cell_edep"       , &edep);
+  InitBranch( cellsTree,  "cell_tof"        , &tof);
   InitBranch( cellsTree,  "cell_pulse"      , &pulse);
   InitBranch( cellsTree,  "cell_bc_timing"  , &time);
 
   InitBranch( BCTree,     "event_number"    , &evt);
   InitBranch( BCTree,     "cell_hash"       , &hash);
   InitBranch( BCTree,     "bc_id"           , &bcid);
-  InitBranch( BCTree,     "bc_edep"         , &edep);
-  InitBranch( BCTree,     "bc_tof"          , &tof);
+  InitBranch( BCTree,     "bc_edep"         , &bc_edep);
+  InitBranch( BCTree,     "bc_tof"          , &bc_tof);
 
   MSG_DEBUG("Deserialize CaloDetDescriptor... ");
   {
@@ -245,6 +253,8 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
       dphi      = cell->deltaPhi();
       e         = cell->e();
       tau       = cell->tau();
+      edep      = descriptor->edep();
+      tof       = descriptor->tof();
       hash      = descriptor->hash();
       sampling  = descriptor->sampling();
       detector  = descriptor->detector();
@@ -257,9 +267,9 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
 
       for ( int id = descriptor->bcid_start(); id <= descriptor->bcid_end(); ++id )
       {
-        bcid  = id;
-        edep  = descriptor->edep(id);
-        tof   = descriptor->tof(id);
+        bcid    = id;
+        bc_edep = descriptor->edep(id);
+        bc_tof  = descriptor->tof(id);
 
         BCTree->Fill();
       }
@@ -280,6 +290,8 @@ StatusCode RootStreamESDDeserializer::deserialize( int evt, EventContext &ctx ) 
   tau      = 0;
   edep     = 0;
   tof      = 0;
+  bc_edep  = 0;
+  bc_tof   = 0;
 
   delete collection_descriptor;
   delete collection_seeds     ;
