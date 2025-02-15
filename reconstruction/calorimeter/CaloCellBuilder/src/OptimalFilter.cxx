@@ -40,6 +40,7 @@ StatusCode OptimalFilter::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm ) 
 
   auto *cell = static_cast<xAOD::CaloDetDescriptor*>(edm);
   auto pulse = cell->pulse();
+  float pedestal = cell->pedestal();
   float energy=0.0;
   float tau=0.0, EneTau=0.0;
 
@@ -49,7 +50,7 @@ StatusCode OptimalFilter::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm ) 
     return StatusCode::FAILURE;
   }else{
     for( unsigned sample=0; sample < pulse.size(); ++sample) 
-      energy += pulse[sample]*m_ofweightsEnergy[sample];
+      energy += (pulse[sample] - pedestal)*m_ofweightsEnergy[sample];
   }
 
   // Time estimation
@@ -59,7 +60,7 @@ StatusCode OptimalFilter::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm ) 
   }
   else{
     for( unsigned sample=0; sample < pulse.size(); ++sample){
-      EneTau += pulse[sample]*m_ofweightsTime[sample];
+      EneTau += (pulse[sample] - pedestal)*m_ofweightsTime[sample];
     }
     tau = EneTau/energy;
   }
