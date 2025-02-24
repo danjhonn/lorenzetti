@@ -16,6 +16,9 @@ PulseGenerator::PulseGenerator( std::string name ) :
 {
   declareProperty( "ShaperFile"       , m_shaperFile=""         );
   declareProperty( "Pedestal"         , m_pedestal = 0          );
+  declareProperty( "DoPedestalRanged" , m_doPedestalRanged=false);
+  declareProperty( "PedestalMin"      , m_pedestalMin=0         );
+  declareProperty( "PedestalMax"      , m_pedestalMax=100       );
   declareProperty( "DeformationMean"  , m_deformationMean=0     );
   declareProperty( "DeformationStd"   , m_deformationStd=0      );
   declareProperty( "SamplingRate"     , m_samplingRate=25       );  
@@ -56,6 +59,8 @@ StatusCode PulseGenerator::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm )
 
   auto pulse_size = m_nsamples;
 
+  auto pedestal = m_doPedestalRanged ? m_pedestalMin + (m_pedestalMax - m_pedestalMin) * m_rng.Uniform() : m_pedestal;
+
   // Create an pulse with zeros with n samples
   std::vector<float> pulse_sum(pulse_size, 0.0);
   // Loop over each bunch crossing
@@ -64,11 +69,11 @@ StatusCode PulseGenerator::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm )
     // Generate the pulse
     std::vector<float> pulse;
     // GenerateDeterministicPulse( pulse, cell->edep(bcid), 0, bcid*cell->bc_duration() ); // phase=0
-    GenerateDeterministicPulse( pulse, cell->edep(bcid), cell->tof(bcid), bcid*cell->bc_duration() ); // phase='truth' tof
+    GenerateDeterministicPulse( pulse, cell->edep(bcid), cell->tof(bcid), bcid*cell->bc_duration(), pedestal); // phase='truth' tof
     // Accumulate into pulse sum (Sum all pulses)
     for ( int samp=0; samp < pulse_size; ++samp ){
       pulse_sum[samp] += pulse[samp];
-      pulse_sum[samp] -= m_pedestal; // Subtract the pedestal from the pulse while the sum is not yet complete
+      pulse_sum[samp] -= pedestal; // Subtract the pedestal from the pulse while the sum is not yet complete
     }
 
     cell->setPulse( bcid, pulse ); 
@@ -76,7 +81,7 @@ StatusCode PulseGenerator::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm )
 
   // Add the pedestal to the integrated pulse
   for ( auto& samp : pulse_sum )
-    samp += m_pedestal;
+    samp += pedestal;
 
   // Add gaussian noise
   AddGaussianNoise(pulse_sum, m_noiseMean, m_noiseStd);
@@ -86,7 +91,7 @@ StatusCode PulseGenerator::execute( SG::EventContext &/*ctx*/, Gaugi::EDM *edm )
   cell->setPulse( pulse_sum );
 
   // Add the pedestal value
-  cell->setPedestal( m_pedestal );
+  cell->setPedestal( pedestal );
   
 
   return StatusCode::SUCCESS;
@@ -127,7 +132,7 @@ void PulseGenerator::AddGaussianNoise( std::vector<float> &pulse, float noiseMea
 
 //!=====================================================================
 
-void PulseGenerator::GenerateDeterministicPulse(  std::vector<float> &pulse,  float amplitude, float phase, float lag) const
+void PulseGenerator::GenerateDeterministicPulse(  std::vector<float> &pulse,  float amplitude, float phase, float lag, float pedestal = 0) const
 {
   pulse.resize( m_nsamples );
   float shr    = m_shaperResolution;  
@@ -138,10 +143,10 @@ void PulseGenerator::GenerateDeterministicPulse(  std::vector<float> &pulse,  fl
     float deformation = m_rng.Gaus(m_deformationMean, m_deformationStd);
     int shaperIndex = int(shzi) - int(lag / shr) + (i + m_startSamplingBC) * (m_samplingRate / shr) + round(phase / shr);
     if (shaperIndex < 0 || shaperIndex > (int)m_shaper.size() - 1){
-      pulse[i] = m_pedestal;
+      pulse[i] = pedestal;
       continue;
     }
-    pulse[i] += amplitude * m_shaper[shaperIndex] + m_pedestal + deformation;
+    pulse[i] += amplitude * m_shaper[shaperIndex] + pedestal + deformation;
   }
 }
 

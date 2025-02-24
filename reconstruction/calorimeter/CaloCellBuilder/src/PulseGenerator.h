@@ -25,7 +25,7 @@ class PulseGenerator : public Gaugi::AlgTool
   private:
 
     void ReadShaper( std::string );
-    void GenerateDeterministicPulse(  std::vector<float> &pulse,  float amplitude, float phase, float lag) const;
+    void GenerateDeterministicPulse(  std::vector<float> &pulse,  float amplitude, float phase, float lag, float pedestal) const;
     void AddGaussianNoise( std::vector<float> &pulse, float noiseMean, float noiseStddev) const;
 
 
@@ -33,7 +33,10 @@ class PulseGenerator : public Gaugi::AlgTool
     int m_nsamples;
     int m_startSamplingBC;
     int m_shaperZeroIndex;
+    bool m_doPedestalRanged;
     float m_pedestal;
+    float m_pedestalMin;
+    float m_pedestalMax;
     float m_deformationMean;
     float m_deformationStd;
     float m_samplingRate;

@@ -24,6 +24,9 @@ class CaloCellBuilder( Logger ):
                       OutputCellsKey       = "Cells",
                       OutputTruthCellsKey  = "TruthCells",
                       Pedestal             = 0.0,
+                      DoPedestalRanged     = False,
+                      PedestalMin          = 0.0,
+                      PedestalMax          = 100.0,
                       OutputLevel          = LoggingLevel.toC('INFO'),
                       ):
 
@@ -36,6 +39,9 @@ class CaloCellBuilder( Logger ):
     self.OutputTruthCellsKey = OutputTruthCellsKey
     self.Detector            = detector
     self.Pedestal            = Pedestal
+    self.DoPedestalRanged    = DoPedestalRanged
+    self.PedestalMin         = PedestalMin
+    self.PedestalMax         = PedestalMax
     self.OutputCollectionKeys= []
 
     
@@ -51,16 +57,19 @@ class CaloCellBuilder( Logger ):
 
       MSG_INFO(self, "Create new CaloCellMaker and dump all cells into %s collection", samp.CollectionKey)
       pulse = PulseGenerator( "PulseGenerator", 
-                              NSamples        = samp.Samples, 
-                              ShaperFile      = samp.Shaper,
-                              OutputLevel     = self.OutputLevel,
-                              SamplingRate    = 25.0,
-                              Pedestal        = self.Pedestal,
-                              DeformationMean = 0.0, 
-                              DeformationStd  = 0.0,
-                              NoiseMean       = 0.0,
-                              NoiseStd        = samp.Noise,
-                              StartSamplingBC = samp.StartSamplingBC )
+                              NSamples         = samp.Samples, 
+                              ShaperFile       = samp.Shaper,
+                              OutputLevel      = self.OutputLevel,
+                              SamplingRate     = 25.0,
+                              Pedestal         = self.Pedestal,
+                              DoPedestalRanged = self.DoPedestalRanged,
+                              PedestalMin      = self.PedestalMin,
+                              PedestalMax      = self.PedestalMax,
+                              DeformationMean  = 0.0, 
+                              DeformationStd   = 0.0,
+                              NoiseMean        = 0.0,
+                              NoiseStd         = samp.Noise,
+                              StartSamplingBC  = samp.StartSamplingBC )
      
 
       of= OptimalFilter("OptimalFilter",

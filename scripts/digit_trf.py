@@ -26,6 +26,15 @@ parser.add_argument('--nov','--numberOfEvents', action='store', dest='numberOfEv
 parser.add_argument('--ped', '--pedestal', action='store', dest='pedestal', required = False, type=float, default=0.0,
                     help = "The baseline value to be added to the pulse signal.")
 
+parser.add_argument('--doPedestalRanged', action='store', dest='doPedestalRanged', required = False, type=bool, default=False,
+                    help = "Enable pedestal range.")
+
+parser.add_argument('--ped_min', action='store', dest='ped_min', required = False, type=float, default=0.0,
+                    help = "Minimum pedestal.")
+
+parser.add_argument('--ped_max', action='store', dest='ped_max', required = False, type=float, default=100.0,
+                    help = "Maximum pedestal.")
+
 parser.add_argument('-l', '--outputLevel', action='store', dest='outputLevel', required = False, type=str, default='INFO',
                     help = "The output level messenger.")
 
@@ -69,6 +78,9 @@ try:
                                 InputHitsKey          = recordable("Hits"      ),
                                 OutputCellsKey        = recordable("Cells"     ),
                                 Pedestal              = args.pedestal,
+                                DoPedestalRanged      = args.doPedestalRanged,
+                                PedestalMin           = args.ped_min,
+                                PedestalMax           = args.ped_max,
                                 OutputTruthCellsKey   = recordable("TruthCells"),
                                 )
   calorimeter.merge(acc)
